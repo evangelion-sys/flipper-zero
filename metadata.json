@@ -1,0 +1,6 @@
+{
+  "name": "Flipper Lab",
+  "description": "Independent, browser-based educational hardware simulator inspired by the Flipper Zero and Flipper One ecosystems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
