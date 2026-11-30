@@ -10,13 +10,13 @@ No secrets or external API keys are required.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Required for `production` builds | `http://localhost:3000` in dev only | Canonical base URL for `robots.txt`, `sitemap.xml`, OpenGraph, and canonical URLs |
+| `NEXT_PUBLIC_APP_URL` | Required for non-Vercel `production` builds; optional on Vercel | `http://localhost:3000` in dev; Vercel system HTTPS origin (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`) when `VERCEL=1` | Canonical base URL for `robots.txt`, `sitemap.xml`, OpenGraph, and canonical URLs |
 | `NEXT_OUTPUT_STANDALONE` | Optional | unset | Set to `true` only when building `.next/standalone/server.js` for Docker/VM Node hosting |
 
 ## 3. Deploying to Vercel
 
-1. Connect the repository to Vercel (framework preset: **Next.js** — `vercel.json` preconfigures build/cleanUrls).
-2. Set `NEXT_PUBLIC_APP_URL` to your production domain (`https://your-domain.example`); production builds fail if unset or localhost.
+1. Connect the repository to Vercel (framework preset: **Next.js** — `vercel.json` preconfigures `bun install --frozen-lockfile`, `npm run build`, and `cleanUrls`).
+2. Optionally set `NEXT_PUBLIC_APP_URL` to your custom production domain (`https://your-domain.example`). If omitted on Vercel (`VERCEL=1`), `config/site.ts` automatically resolves the Vercel production/preview HTTPS URL; non-Vercel production builds fail if unset or localhost.
 3. Ensure Node.js `20.x` is active (`.nvmrc` specifies `20.18.0`).
 4. Trigger deployment. All HTTP security headers configured in `next.config.ts` (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`) and `/sw.js` cache headers are automatically served.
 

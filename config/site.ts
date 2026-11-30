@@ -62,24 +62,51 @@ export type ContactSubmissionHandler = (
   payload: ContactSubmissionPayload,
 ) => Promise<ContactSubmissionResult>;
 
+function getVercelSystemOrigin(): string | null {
+  if (process.env.VERCEL !== '1') return null;
+  const host = (
+    (process.env.VERCEL_ENV === 'production'
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.VERCEL_URL) ||
+    process.env.VERCEL_URL ||
+    ''
+  )
+    .trim()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '');
+  return host ? `https://${host}` : null;
+}
+
 export function getSiteUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_APP_URL ?? '').trim().replace(/\/+$/, '');
-  if (process.env.NODE_ENV === 'production') {
-    if (!raw || raw.startsWith('http://localhost')) {
+  if (raw) {
+    if (process.env.NODE_ENV === 'production' && raw.startsWith('http://localhost')) {
       throw new Error(
         'NEXT_PUBLIC_APP_URL must be set to a non-localhost origin when NODE_ENV === "production".',
       );
     }
     return raw;
   }
-  return raw || 'http://localhost:3000';
+
+  const vercelOrigin = getVercelSystemOrigin();
+  if (vercelOrigin) {
+    return vercelOrigin;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'NEXT_PUBLIC_APP_URL must be set to a non-localhost origin when NODE_ENV === "production".',
+    );
+  }
+  return 'http://localhost:3000';
 }
 
 export function getConfiguredProductionOrigin(): string | null {
   const raw = (process.env.NEXT_PUBLIC_APP_URL ?? '').trim().replace(/\/+$/, '');
-  if (!raw) return null;
+  const candidate = raw || getVercelSystemOrigin() || '';
+  if (!candidate) return null;
   try {
-    const parsed = new URL(raw);
+    const parsed = new URL(candidate);
     const host = parsed.hostname.toLowerCase();
     if (
       host === 'localhost' ||
